@@ -6,9 +6,11 @@ import (
 	"time"
 
 	"github.com/araddon/dateparse"
+	"github.com/google/uuid"
 )
 
 type Event struct {
+	ID      string
 	Title   string
 	StartAt time.Time
 }
@@ -23,6 +25,7 @@ func NewEvent(title, dateStr string) (Event, error) {
 		return Event{}, errors.New("неверный формат даты")
 	}
 	return Event{
+		ID:      getNextID(),
 		Title:   title,
 		StartAt: t,
 	}, nil
@@ -35,4 +38,8 @@ func isValidTitle(title string) bool {
 		return false
 	}
 	return matched
+}
+
+func getNextID() string {
+	return uuid.New().String() // создает и возвращает уникальный айди
 }
