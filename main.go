@@ -7,32 +7,28 @@ import (
 )
 
 func main() {
-	err := calendar.AddEvent("Встреча", "2025/06/12 16:33")
-	if err != nil {
-		fmt.Println("Ошибка добавления:", err)
-		return
-	}
-	err = calendar.AddEvent("Прогулка", "05.03.2026")
-	if err != nil {
-		fmt.Println("Ошибка добавления:", err)
-		return
+	c := calendar.NewCalendar()
+
+	event1, err1 := c.AddEvent("Meeting", "2025/06/12")
+	if err1 != nil {
+		fmt.Println("Error:", err1)
+	} else {
+		fmt.Println(event1.Title, "added")
 	}
 
-	fmt.Println("=== Все события ===")
-	calendar.ShowEvents()
-
-	idToDelete := "f50b0def-717f-45e6-a847-0ba83777f29a"
-	err = calendar.DeleteEvent(idToDelete)
-	if err != nil {
-		fmt.Println("Ошибка удаления:", err)
+	event2, err2 := c.AddEvent("One more meeting", "2025/06/12")
+	if err2 != nil {
+		fmt.Println("Error:", err2)
+	} else {
+		fmt.Println(event2.Title, "added")
 	}
 
-	idToEdit := "ef8c6773-46cf-45e8-af7c-4b1fa8f8dd8f"
-	err = calendar.EditEvent(idToEdit, "Созвон", "2025/06/12 16:50")
+	err := c.EditEvent(event2.ID, "Call", "2025/06/12 16:50")
 	if err != nil {
-		fmt.Println("Ошибка редактирования:", err)
+		fmt.Println("Error:", err)
+	} else {
+		fmt.Println("Event updated")
 	}
 
-	fmt.Println("=== После изменений ===")
-	calendar.ShowEvents()
+	c.ShowEvents()
 }

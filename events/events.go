@@ -15,11 +15,11 @@ type Event struct {
 	StartAt time.Time
 }
 
-func NewEvent(title, dateStr string) (Event, error) {
-	e := Event{}
+func NewEvent(title, dateStr string) (*Event, error) {
+	e := &Event{}
 	err := e.UpdateEvent(title, dateStr)
 	if err != nil {
-		return Event{}, err
+		return nil, err
 	}
 	e.ID = getNextID()
 	return e, nil

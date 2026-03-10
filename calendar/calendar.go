@@ -4,45 +4,52 @@ import (
 	"errors"
 	"fmt"
 
-	"github.com/1nezox1/calendar_events/events" // импортируем пакет с Событиями
+	"github.com/1nezox1/calendar_events/events"
 )
 
-var calendarEvents = make(map[string]events.Event) // мапа событий
-
-func AddEvent(title, dateStr string) error { // принимаем события в аргументе
-	e, err := events.NewEvent(title, dateStr)
-	if err != nil {
-		return err
-	}
-	calendarEvents[e.ID] = e
-	return nil
+type Calendar struct {
+	calendarEvents map[string]*events.Event
 }
 
-func ShowEvents() {
-	for k, v := range calendarEvents {
-		fmt.Println("id:", k, "- Событие:", v.Title, "- Время:", v.StartAt)
+func NewCalendar() *Calendar {
+	return &Calendar{
+		calendarEvents: make(map[string]*events.Event),
+	}
+}
+
+func (c *Calendar) AddEvent(title, dateStr string) (*events.Event, error) {
+	e, err := events.NewEvent(title, dateStr)
+	if err != nil {
+		return nil, err
+	}
+	c.calendarEvents[e.ID] = e
+	return e, nil
+}
+
+func (c *Calendar) ShowEvents() {
+	for id, v := range c.calendarEvents {
+		fmt.Println("id:", id, "- Событие:", v.Title, "- Время:", v.StartAt)
 	}
 	return
 }
 
-func DeleteEvent(id string) error {
-	_, ok := calendarEvents[id]
-	if ok {
-		delete(calendarEvents, id)
-		return nil
+func (c *Calendar) DeleteEvent(id string) error {
+	_, ok := c.calendarEvents[id]
+	if !ok {
+		return errors.New("ключ не найден")
 	}
-	return errors.New("ключ не найден")
+	delete(c.calendarEvents, id)
+	return nil
 }
 
-func EditEvent(id, title, dateStr string) error {
-	e, exists := calendarEvents[id]
-	if !exists {
+func (c *Calendar) EditEvent(id, title, dateStr string) error {
+	e, ok := c.calendarEvents[id]
+	if !ok {
 		return errors.New("событие с таким id не найдено")
 	}
 	err := e.UpdateEvent(title, dateStr)
 	if err != nil {
 		return err
 	}
-	calendarEvents[id] = e
 	return nil
 }
