@@ -36,14 +36,14 @@ func DeleteEvent(id string) error {
 }
 
 func EditEvent(id, title, dateStr string) error {
-	_, ok := calendarEvents[id]
-	if ok {
-		newE, err := events.NewEvent(title, dateStr)
-		if err != nil {
-			return err
-		}
-		calendarEvents[id] = newE
-		return nil
+	e, exists := calendarEvents[id]
+	if !exists {
+		return fmt.Errorf("ошибка: событие с таким id:", id, "не найдено")
 	}
-	return errors.New("ключ не найден")
+	err := e.UpdateEvent(title, dateStr)
+	if err != nil {
+		return err
+	}
+	calendarEvents[id] = e
+	return nil
 }

@@ -15,20 +15,18 @@ type Event struct {
 	StartAt time.Time
 }
 
-func NewEvent(title, dateStr string) (Event, error) {
+func (e *Event) UpdateEvent(title, dateStr string) error {
 	n := isValidTitle(title)
 	if !n {
-		return Event{}, errors.New("недопустимые символы")
+		return errors.New("недопустимые символы")
 	}
 	t, err := dateparse.ParseAny(dateStr)
 	if err != nil {
-		return Event{}, errors.New("неверный формат даты")
+		return errors.New("неверный формат даты")
 	}
-	return Event{
-		ID:      getNextID(),
-		Title:   title,
-		StartAt: t,
-	}, nil
+	e.Title = title
+	e.StartAt = t
+	return nil
 }
 
 func isValidTitle(title string) bool {
@@ -38,6 +36,17 @@ func isValidTitle(title string) bool {
 		return false
 	}
 	return matched
+}
+func isValidTitleTime(title, dateStr string) error {
+	n := isValidTitle(title)
+	if !n {
+		return errors.New("недопустимые символы")
+	}
+	_, err := dateparse.ParseAny(dateStr)
+	if err != nil {
+		return errors.New("неверный формат даты")
+	}
+	return nil
 }
 
 func getNextID() string {
